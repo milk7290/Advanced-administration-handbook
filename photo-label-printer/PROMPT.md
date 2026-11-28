@@ -170,6 +170,8 @@ Bluefy는 `requestDevice` 옵션의 형식에 매우 민감하다. 다음을 지
 - **음성 안내 14개 큐**(`CUES`: welcome, smile, count3/2/1, printing, settle, done, doneLast, next, cancel, error, noprinter, attract). 관리자가 mp3/m4a/wav를 올리면 **IndexedDB(`plp-voice`/`files`)** 에 Blob으로 저장하고 새로고침 후에도 유지. 파일 이름 앞 두 자리 번호(01~14) 또는 큐 id 포함 여부로 **일괄 자동 연결**, 큐별 파일 선택/미리듣기/삭제 UI. 인터넷 불필요.
 - 재생 규칙: 새 음성이 시작되면 이전 음성은 중단. `voice(id)`는 끝나면 resolve(파일/TTS가 없으면 기다리지 않고 즉시 false). **촬영 시작 시 `smile`은 최대 2.5초까지 끝나길 기다린 뒤** 카운트다운 시작(없으면 지연 없음). 호출 위치: 깨우기→welcome(프린터 미연결이면 noprinter), 촬영 버튼→smile, 카운트 3·2·1→count, 촬영→효과음 찰칵, 인쇄 시작→printing, 마무리 대기→settle, 출력 완료→효과음 완료종+done/doneLast, 확인(다음 장 있음)→앞 음성 중단→next, 취소→cancel(+취소음), 실패→error(+오류음), 대기 화면에서 `호객 간격(분)`마다 attract.
 - 설정: 전체 음소거, 효과음 켜기/크기(0~100, 기본 70), 음성 켜기/크기(기본 100), 파일 없는 안내는 TTS(`speechSynthesis`, ko-KR)로 읽기(기본 끔), 호객 간격(기본 0=끔). 화면 위쪽 🔊/🔇 버튼으로 즉시 음소거.
+- **기본 내장 음성**: `voices/NN_id.mp3` 14개(64kbps 모노, 약 400KB)를 `DEFAULT_VOICES`(base64 data URL)로 HTML에 넣고(`tools/embed_voices.py`), 올려 둔 파일이 없는 안내는 내장 음성을 사용. 올린 파일이 우선, 지우면 내장으로 복귀(`기본으로` 버튼). 마무리 대기 기본값은 07번 음성 길이(3.9초)에 맞춰 4초.
+- **합쳐진 TTS 음성 자르기**(`tools/split_voice.py`): 무음 구간 검출(silencedetect, 임계값을 단계적으로 완화) → 각 안내의 글자 수에 비례한 말하기 시간과 가장 잘 맞도록 경계를 고르는 **동적계획법**(비용=((실제−기대)/기대)², 기대=글자수×(전체 말하기시간/전체 글자수)) → 앞뒤 무음 다듬기(+앞 0.1초/뒤 0.2초 여백)·loudnorm −16LUFS → mp3. 파일을 여러 개로 나눠 만들었으면 `파일:처음-마지막` 형식으로 지정. 잘못된 파일 배정은 맞춤 오차가 크게 나빠짐으로 검출.
 - 녹음 대본/길이 제한은 `VOICE_SCRIPT.md`에 둔다(02~05는 짧게, 06은 8초 이내, 07은 3초 이내 등).
 
 ## 5. 로고와 날짜
