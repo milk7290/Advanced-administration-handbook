@@ -16,7 +16,7 @@
   @font-face { font-family:'Cute Font'; font-weight:400; src:url(data:font/ttf;base64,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) format('truetype'); }
   :root { --bg:#111; --fg:#f4f4f4; --card:#1e1e1e; --accent:#4da3ff; --ok:#4cd07d; --bad:#ff6b6b; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; }
+  html, body { margin:0; height:100%; overscroll-behavior:none; touch-action:manipulation; }
   body { background:var(--bg); color:var(--fg); font:16px/1.4 -apple-system,system-ui,sans-serif; -webkit-user-select:none; user-select:none; }
   body.lock { overflow:hidden; }
   button { font:inherit; border:0; border-radius:12px; padding:12px 16px; background:#333; color:var(--fg); }
@@ -24,7 +24,7 @@
   button[hidden], [hidden] { display:none !important; }
 
   /* ----- 손님 화면 ----- */
-  #kiosk { height:100%; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px); max-width:560px; margin:0 auto; }
+  #kiosk { height:100%; height:100dvh; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px); max-width:560px; margin:0 auto; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; }
   .logo { height:56px; width:auto; filter:invert(1); display:block; }
   .topr { display:flex; align-items:center; gap:4px; margin-left:auto; }
@@ -37,6 +37,7 @@
   #btnAdmin { background:transparent; font-size:20px; padding:6px 10px; opacity:.5; }
   .stage { position:relative; flex:1; min-height:0; margin:12px 0; border-radius:20px; overflow:hidden; background:#000; }
   #video { width:100%; height:100%; object-fit:cover; display:block; }
+  #video.mirror { transform:scaleX(-1); }
   #camErr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; background:#000; }
   #btnFlip { position:absolute; right:10px; top:10px; background:rgba(0,0,0,.45); border-radius:99px; padding:10px 14px; font-size:18px; }
   #count { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:140px; font-weight:800; text-shadow:0 4px 24px rgba(0,0,0,.6); background:rgba(0,0,0,.25); }
@@ -58,6 +59,29 @@
   #rWarn { background:#ffefef; color:#b00020; font-weight:800; font-size:17px; line-height:1.4; padding:10px 16px; border-radius:12px; max-width:92%; }
   #rBig { font-size:88px; font-weight:800; line-height:1; color:#ffd9a8; }
   #rOk { padding:16px 36px; font-size:22px; font-weight:800; background:var(--accent); color:#001a33; border-radius:99px; }
+
+  /* ----- 태블릿(갤럭시탭 A7 Lite 8.7인치 등) ----- */
+  @media (min-width:700px) and (orientation:portrait) {
+    #kiosk { max-width:760px; padding-left:24px; padding-right:24px; }
+    .logo { height:72px; } .date { font-size:32px; } .store { font-size:28px; }
+    #btnShot { padding:26px; font-size:30px; }
+    .copies button { width:64px; height:64px; } .copies b { font-size:40px; } .copies span { font-size:18px; }
+    #hint { font-size:18px; }
+  }
+  @media (min-width:700px) and (orientation:landscape) {
+    #kiosk { max-width:none; width:100%; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); grid-template-rows:auto 1fr auto auto; gap:12px 22px; padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 10px); }
+    .stage { grid-column:1; grid-row:1 / span 4; margin:0; min-height:0; }
+    .top { grid-column:2; grid-row:1; flex-wrap:wrap; align-items:center; gap:10px 14px; }
+    .logo { height:84px; } .date { font-size:32px; } .store { font-size:30px; max-width:100%; }
+    #hint { grid-column:2; grid-row:2; align-self:center; text-align:center; font-size:19px; }
+    .copies { grid-column:2; grid-row:3; margin:0; }
+    .copies button { width:64px; height:64px; } .copies b { font-size:40px; } .copies span { font-size:18px; }
+    #btnShot { grid-column:2; grid-row:4; margin:0; padding:26px; font-size:30px; }
+    #result { display:grid; grid-template-columns:minmax(180px,38%) 1fr; column-gap:30px; align-content:center; justify-items:center; }
+    #result > #kPreview { grid-column:1; grid-row:1 / span 8; max-height:78vh; max-width:100%; justify-self:end; align-self:center; }
+    #result > :not(#kPreview) { grid-column:2; }
+    #rTitle { font-size:30px; } #rBig { font-size:96px; }
+  }
 
   /* ----- 비밀번호 창 ----- */
   #pwModal { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; padding:24px; }
@@ -147,6 +171,7 @@
       <div class="row" style="margin-top:8px">
         <button id="btnStop" style="background:#a33">⏹ 중지</button>
         <button id="btnFile">사진 파일 불러오기</button>
+        <button id="btnFs">전체 화면</button>
         <button id="btnLang">언어 확인(텍스트)</button>
       </div>
       <input id="file" type="file" accept="image/*" hidden>
@@ -183,6 +208,12 @@
             <option value="short">26.11.15</option>
             <option value="kor">11월 15일 (일)</option>
           </select></label>
+        <label>기본 카메라
+          <select id="cam">
+            <option value="front">전면 (손님이 화면을 볼 때)</option>
+            <option value="rear">후면</option>
+          </select></label>
+        <label>첫 촬영 때 전체 화면으로<input id="autoFs" type="checkbox" checked></label>
         <label>손님 최대 장수<input id="maxCopies" type="number" value="5" min="1" max="10" style="width:80px"></label>
         <label>인쇄 직후 마무리 대기(초)<input id="settleWait" type="number" value="3" min="0" max="20" style="width:80px"></label>
         <label>다음 장 인쇄 전 대기(초)<input id="nextWait" type="number" value="3" min="0" max="20" style="width:80px"></label>
@@ -242,7 +273,7 @@ const log = m => { logEl.textContent += m + '\n'; logEl.scrollTop = logEl.scroll
 const setStatus = (m, cls='') => { $('status').textContent = m; $('status').className = cls; };
 
 // ---------- 설정 저장 ----------
-const SETTINGS = ['protocol','width','labelH','dither','bright','contrast','rotate','invert','chunk','delay','feed','ack','density','cd','hdrMode','storeName','maxCopies','settleWait','nextWait','logoShow','logoPrint','logoPct','dateShow','datePrint','dfont','dfmt'];
+const SETTINGS = ['protocol','width','labelH','dither','bright','contrast','rotate','invert','chunk','delay','feed','ack','density','cd','cam','autoFs','hdrMode','storeName','maxCopies','settleWait','nextWait','logoShow','logoPrint','logoPct','dateShow','datePrint','dfont','dfmt'];
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('plp2') || '{}');
@@ -268,6 +299,60 @@ const KNOWN_SERVICES = [0xff00, 0xffe0, 0xfee7, 0xae30, 0x18f0, 0xff12, 0xfff0, 
 let device = null, writeChars = [], writeChar = null;
 
 const errText = e => [e && e.name, e && e.message, (e && !e.message) ? String(e) : ''].filter(Boolean).join(': ') || '알 수 없는 오류(사용자 취소이거나 프린터를 못 찾음)';
+let connectGen = 0, manualDisconnect = false, reconnecting = false;
+// GATT 연결 + 서비스/쓰기 특성 찾기 (최초 연결과 자동 재연결이 같이 사용)
+async function openGatt(setStep = () => {}) {
+  setStep('GATT 연결');
+  const server = await device.gatt.connect();
+  log('GATT 연결 OK');
+  setStep('서비스 조회');
+  let services = [];
+  try { services = await server.getPrimaryServices(); }
+  catch (e) {
+    log('getPrimaryServices 실패(' + errText(e) + ') → 알려진 서비스를 하나씩 시도');
+    for (const u of KNOWN_SERVICES) { try { services.push(await server.getPrimaryService(u)); } catch {} }
+  }
+  log('서비스 ' + services.length + '개');
+  const found = [];
+  setStep('특성 조회');
+  for (const sv of services) {
+    let chars = [];
+    try { chars = await sv.getCharacteristics(); } catch (e) { log('특성 조회 실패 ' + sv.uuid + ' ' + errText(e)); }
+    for (const c of chars) {
+      const p = c.properties;
+      log(`svc ${sv.uuid} chr ${c.uuid} [${['write','writeWithoutResponse','notify'].filter(k => p[k]).join(',')}]`);
+      if (p.write || p.writeWithoutResponse) found.push(c);
+    }
+  }
+  if (!found.length) throw new Error('쓰기 가능한 특성을 찾지 못함 (이 프린터의 서비스가 목록에 없을 수 있음 → 위 로그를 알려주세요)');
+  const pref = ['ff02','ae01','2af1','49535343-8841','bef8d6c9','ffe1','fff2'];
+  found.sort((a, b) => score(b, pref) - score(a, pref));
+  writeChars = found;
+  $('charSel').innerHTML = '<option value="">자동</option>' + writeChars.map((c, i) => `<option value="${i}">${c.uuid}</option>`).join('');
+  writeChar = writeChars[0];
+  log('사용할 특성: ' + writeChar.uuid);
+  setStatus(`연결됨: ${device.name || '(이름 없음)'}`, 'ok');
+  updateButtons();
+}
+// 프린터 전원이 꺼졌다 켜지거나 신호가 끊기면, 직원이 없어도 4초마다 자동으로 다시 연결 시도
+function onDisconnected() {
+  writeChar = null;
+  setStatus(manualDisconnect ? '연결 해제됨' : '연결 끊김 — 자동 재연결 중… (프린터 전원을 확인하세요)', 'bad');
+  updateButtons();
+  if (!manualDisconnect) autoReconnect();
+}
+async function autoReconnect() {
+  if (reconnecting) return;
+  reconnecting = true;
+  const gen = connectGen;
+  try {
+    while (device && !manualDisconnect && gen === connectGen && !isConnected()) {
+      try { await openGatt(); log('자동 재연결 성공'); break; }
+      catch (e) { log('재연결 시도 실패: ' + errText(e)); }
+      await sleep(4000);
+    }
+  } finally { reconnecting = false; updateButtons(); }
+}
 async function connect() {
   if (!navigator.bluetooth) {
     setStatus('이 브라우저는 Web Bluetooth 미지원 (안드로이드 크롬 / 아이폰은 Bluefy 앱 사용)', 'bad');
@@ -296,37 +381,10 @@ async function connect() {
     }
     if (lastErr) throw lastErr;
     log('선택됨: ' + (device.name || '(이름 없음)') + ' id=' + device.id);
-    device.addEventListener('gattserverdisconnected', () => { writeChar = null; setStatus('연결 끊김', 'bad'); updateButtons(); });
+    connectGen++; manualDisconnect = false;
+    device.addEventListener('gattserverdisconnected', onDisconnected);
     setStatus('연결 중…');
-    step = 'GATT 연결';
-    const server = await device.gatt.connect();
-    log('GATT 연결 OK');
-    step = '서비스 조회';
-    let services = [];
-    try { services = await server.getPrimaryServices(); }
-    catch (e) {
-      log('getPrimaryServices 실패(' + errText(e) + ') → 알려진 서비스를 하나씩 시도');
-      for (const u of KNOWN_SERVICES) { try { services.push(await server.getPrimaryService(u)); } catch {} }
-    }
-    log('서비스 ' + services.length + '개');
-    writeChars = [];
-    step = '특성 조회';
-    for (const s of services) {
-      let chars = [];
-      try { chars = await s.getCharacteristics(); } catch (e) { log('특성 조회 실패 ' + s.uuid + ' ' + errText(e)); }
-      for (const c of chars) {
-        const p = c.properties;
-        log(`svc ${s.uuid} chr ${c.uuid} [${['write','writeWithoutResponse','notify'].filter(k => p[k]).join(',')}]`);
-        if (p.write || p.writeWithoutResponse) writeChars.push(c);
-      }
-    }
-    if (!writeChars.length) throw new Error('쓰기 가능한 특성을 찾지 못함 (이 프린터의 서비스가 목록에 없을 수 있음 → 위 로그를 알려주세요)');
-    const pref = ['ff02','ae01','2af1','49535343-8841','bef8d6c9','ffe1','fff2'];
-    writeChars.sort((a, b) => score(b, pref) - score(a, pref));
-    $('charSel').innerHTML = '<option value="">자동</option>' + writeChars.map((c, i) => `<option value="${i}">${c.uuid}</option>`).join('');
-    writeChar = writeChars[0];
-    log('사용할 특성: ' + writeChar.uuid);
-    setStatus(`연결됨: ${device.name || '(이름 없음)'}`, 'ok');
+    await openGatt(x => { step = x; });
   } catch (e) {
     setStatus(`연결 실패 [${step}]: ${errText(e)}`, 'bad'); log('실패 단계=' + step + ' ' + errText(e));
   }
@@ -335,7 +393,7 @@ async function connect() {
 const score = (c, pref) => (pref.some(p => c.uuid.includes(p)) ? 10 : 0) + (c.properties.writeWithoutResponse ? 1 : 0);
 $('charSel').addEventListener('change', e => { writeChar = e.target.value === '' ? writeChars[0] : writeChars[+e.target.value]; });
 
-function disconnect() { if (device?.gatt?.connected) device.gatt.disconnect(); }
+function disconnect() { manualDisconnect = true; if (device?.gatt?.connected) device.gatt.disconnect(); }
 const isConnected = () => !!(device?.gatt?.connected && writeChar);
 function updateButtons() {
   $('btnDisconnect').disabled = !isConnected();
@@ -629,15 +687,18 @@ $('btnTest').onclick = () => {
 };
 
 // ---------- 카메라 ----------
-let facing = 'environment', stream = null;
+let facing = $('cam').value === 'rear' ? 'environment' : 'user', stream = null;
 async function startCamera() {
   try {
     stream?.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 } }, audio: false });
     $('video').srcObject = stream;
+    $('video').classList.toggle('mirror', facing === 'user');   // 전면 카메라는 거울처럼 미리보기
     $('camErr').hidden = true;
   } catch (e) { $('camErr').hidden = false; log('카메라 사용 불가: ' + errText(e)); }
 }
+$('cam').addEventListener('change', () => { facing = $('cam').value === 'rear' ? 'environment' : 'user'; startCamera(); });
+$('btnFs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
 $('btnFlip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; startCamera(); };
 $('btnFile').onclick = () => $('file').click();
 $('file').onchange = async e => {
@@ -699,6 +760,7 @@ async function kioskShot() {
   const v = $('video');
   if (!isConnected()) return refreshKiosk();
   if (!v.videoWidth) { $('hint').textContent = '카메라를 준비하고 있어요. 잠시 후 다시 눌러 주세요'; return; }
+  if ($('autoFs').checked && !document.fullscreenElement) { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} }
   busy = true; cancelled = false; refreshKiosk();
   const total = copies;
   try {
@@ -767,6 +829,7 @@ $('pwSave').onclick = () => {
   try { localStorage.setItem('plp_pw', v); $('pwNew').value = ''; alert('비밀번호를 변경했어요'); } catch { alert('저장 실패'); }
 };
 
+window.addEventListener('beforeunload', e => { if (isConnected()) { e.preventDefault(); e.returnValue = ''; } });   // 실수로 새로고침하면 프린터 연결이 풀림
 loadLogo().then(() => { applyHeader(); if (lastSource) render(); });
 applyHeader(); setInterval(applyHeader, 60000);
 startCamera();

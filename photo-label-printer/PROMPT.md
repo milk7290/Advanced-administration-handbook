@@ -137,6 +137,15 @@ Bluefy는 `requestDevice` 옵션의 형식에 매우 민감하다. 다음을 지
 
 ---
 
+### 4-4. 태블릿(갤럭시탭 A7 Lite 8.7인치, CSS 뷰포트 약 1005×600 가로 / 600×1005 세로) 최적화
+- `@media (min-width:700px) and (orientation:landscape)`: 손님 화면을 2열 그리드로(왼쪽 카메라 `1.55fr`, 오른쪽 `1fr` 최소 300px에 머리띠→안내→장수→촬영 버튼). 진행 오버레이도 좌우 배치(왼쪽 미리보기, 오른쪽 문구/버튼). **스크롤 없이 한 화면**에 들어가야 한다(높이 540~600px에서 검증).
+- 세로(`orientation:portrait`, 폭≥700px): 최대폭 760px, 로고 72px, 날짜 32px, 촬영 버튼 30px, 장수 버튼 64px.
+- 기본 카메라는 **전면**(설정에서 후면 선택), 전면일 때 미리보기만 좌우 반전(`scaleX(-1)`).
+- `overscroll-behavior:none`(당겨서 새로고침 방지), `touch-action:manipulation`, 높이 `100dvh`.
+- 첫 촬영 때 `requestFullscreen()`(설정으로 끌 수 있음), 관리자에 '전체 화면' 버튼.
+- 연결 중 새로고침 시 `beforeunload` 확인창.
+- **자동 재연결**: `gattserverdisconnected`가 수동 해제가 아니면 4초마다 `gatt.connect()`와 서비스/특성 재탐색을 반복(최초 연결과 같은 `openGatt()` 사용). 수동 '연결 해제'나 새 기기 선택 시 중단.
+
 ## 5. 로고와 날짜
 
 ### 로고
