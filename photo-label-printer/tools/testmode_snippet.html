@@ -1,0 +1,143 @@
+<!-- ===== 테스트 모드: 실제 프린터/카메라 없이 앱 전체 흐름을 시험 ===== -->
+<style>
+  #tmBadge { position:fixed; left:50%; top:0; transform:translateX(-50%); z-index:70; background:#ffd23f; color:#111; font:700 11px/1 sans-serif; padding:3px 10px; border-radius:0 0 8px 8px; pointer-events:none; letter-spacing:.02em; }
+  #tmPaper { position:fixed; left:6px; top:24px; z-index:60; width:132px; background:#f4f4f4; border:2px solid #333; border-radius:8px; overflow:hidden; font:11px/1.2 sans-serif; color:#111; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+  #tmPaperHead { padding:5px 6px; background:#333; color:#fff; display:flex; justify-content:space-between; cursor:pointer; gap:6px; }
+  #tmBody { max-height:50vh; overflow-y:auto; scrollbar-width:none; background:#fff; }
+  #tmBody::-webkit-scrollbar { display:none; }
+  #tmBody canvas { width:100%; display:block; }
+  #tmPaper.min #tmBody { display:none; }
+  /* 관리자 화면에서는 설정을 가리지 않게 오른쪽 아래의 작은 표시로 */
+  #admin:not([hidden]) ~ #tmPaper { left:auto; right:6px; top:auto; bottom:6px; }
+  #admin:not([hidden]) ~ #tmPaper #tmBody { display:none; }
+  #tmCard .row button { padding:10px 8px; font-size:14px; }
+  #tmCard .st { font-size:13px; color:#ffd23f; margin:6px 0; line-height:1.5; }
+</style>
+<div id="tmBadge">🧪 테스트 모드 · 가상 프린터 (실제 인쇄 안 됨)</div>
+<div id="tmPaper">
+  <div id="tmPaperHead"><b>📃 가상 용지</b><span id="tmCount">0줄</span></div>
+  <div id="tmBody"><canvas id="tmCanvas" width="384" height="8"></canvas></div>
+</div>
+<script>
+(() => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const T = { power: true, failNext: false, sinceFail: 0, speed: 6, rows: 0, jobs: 0, packets: 0, y: 0, fakeCam: false };
+  try { T.fakeCam = localStorage.getItem('tm_fakecam') === '1'; } catch {}
+
+  // ---------- 가상 용지(받은 인쇄 데이터를 그림으로 보여 줌) ----------
+  const cv = document.getElementById('tmCanvas'), body = document.getElementById('tmBody'), cnt = document.getElementById('tmCount');
+  let g = cv.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 384, cv.height);
+  function ensure(h) {
+    if (T.y + h <= cv.height) return;
+    const old = document.createElement('canvas'); old.width = 384; old.height = cv.height; old.getContext('2d').drawImage(cv, 0, 0);
+    cv.height = cv.height + Math.max(h, 800);
+    g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, 384, cv.height); g.drawImage(old, 0, 0);
+  }
+  let scrollQueued = false;
+  function refreshPaper() {
+    cnt.textContent = T.rows + '줄 · ' + T.jobs + '장';
+    if (scrollQueued) return; scrollQueued = true;
+    requestAnimationFrame(() => { scrollQueued = false; body.scrollTop = body.scrollHeight; });
+  }
+  function addRow(bytes) {
+    ensure(1);
+    const im = g.createImageData(384, 1), d = im.data;
+    for (let i = 0; i < 48; i++) for (let b = 0; b < 8; b++) {
+      const x = i * 8 + b, v = (bytes[i] & (0x80 >> b)) ? 0 : 255, o = x * 4;
+      d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = 255;
+    }
+    g.putImageData(im, 0, T.y++); T.rows++;
+  }
+  function blank(n) { ensure(n); T.y += n; }
+  function cutLine() {
+    ensure(14); T.y += 5; g.strokeStyle = '#999'; g.setLineDash([6, 5]); g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(0, T.y + .5); g.lineTo(384, T.y + .5); g.stroke(); g.setLineDash([]); T.y += 9;
+  }
+  document.getElementById('tmPaperHead').onclick = () => document.getElementById('tmPaper').classList.toggle('min');
+
+  // ---------- 가상 프린터(YHK/WalkPrint 명령을 해석) ----------
+  async function receive(v) {
+    if (!T.power) throw new Error('가상 프린터 전원이 꺼져 있어요');
+    T.packets++;
+    if (T.failNext && ++T.sinceFail > 40) { T.failNext = false; T.sinceFail = 0; refreshPanel(); throw new Error('가상 프린터 오류(테스트용으로 일부러 실패시킴)'); }
+    if (v.length === 56 && v[0] === 0x1d && v[1] === 0x76 && v[2] === 0x30) addRow(v.subarray(8, 56));
+    else if (v[0] === 0x1b && v[1] === 0x40) { if (T.y > 0) cutLine(); T.jobs++; }
+    else if (v[0] === 0x1d && v[1] === 0x49) { /* 농도 */ }
+    else if (v.length && Array.from(v).every(x => x === 0x0a)) blank(v.length * 8);
+    refreshPaper();
+    if (T.speed) await sleep(T.speed);
+  }
+  const ch = {
+    uuid: '49535343-8841-43f4-a8d4-ecbe34729bb3',
+    properties: { write: true, writeWithoutResponse: true, notify: false },
+    async writeValueWithResponse(v) { await receive(new Uint8Array(v.buffer ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v)); },
+    async writeValueWithoutResponse(v) { await receive(new Uint8Array(v.buffer ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v)); },
+  };
+  const svc = { uuid: '49535343-fe7d-4ae5-8fa9-9fafd205e455', getCharacteristics: async () => [ch] };
+  const handlers = new Set();
+  const dev = {
+    name: 'TEST-PRINTER', id: 'test-printer',
+    addEventListener(t, h) { if (t === 'gattserverdisconnected') handlers.add(h); },
+    gatt: {
+      connected: false,
+      async connect() {
+        if (!T.power) { const e = new Error('Device is out of range (가상 프린터 전원 꺼짐)'); e.name = 'NetworkError'; throw e; }
+        this.connected = true; refreshPanel();
+        return { getPrimaryServices: async () => [svc], getPrimaryService: async () => svc };
+      },
+      disconnect() { if (this.connected) { this.connected = false; handlers.forEach(h => h()); } refreshPanel(); },
+    },
+  };
+  Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => dev }, configurable: true });
+
+  // ---------- 카메라가 없으면(또는 선택 시) 가상 카메라 ----------
+  function fakeStream() {
+    const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+    const x = c.getContext('2d'); let t = 0;
+    setInterval(() => {
+      t += 1;
+      const gr = x.createLinearGradient(0, 0, 1280, 720);
+      gr.addColorStop(0, `hsl(${(t * 2) % 360},70%,55%)`); gr.addColorStop(1, `hsl(${(t * 2 + 120) % 360},70%,35%)`);
+      x.fillStyle = gr; x.fillRect(0, 0, 1280, 720);
+      x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '700 60px sans-serif'; x.textAlign = 'center';
+      x.fillText('가상 카메라 (테스트)', 640, 120);
+      x.font = '300px serif'; x.fillText('😀', 640 + Math.sin(t / 12) * 240, 470 + Math.cos(t / 9) * 40);
+      x.font = '40px monospace'; x.fillText(new Date().toLocaleTimeString(), 640, 680);
+    }, 66);
+    return c.captureStream(15);
+  }
+  const md = navigator.mediaDevices;
+  const realGUM = md && md.getUserMedia ? md.getUserMedia.bind(md) : null;
+  const gum = async cons => { if (T.fakeCam || !realGUM) return fakeStream(); try { return await realGUM(cons); } catch { return fakeStream(); } };
+  if (md) md.getUserMedia = gum; else Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: gum }, configurable: true });
+
+  // ---------- 관리자 화면의 테스트 도구 ----------
+  function refreshPanel() {
+    const st = document.getElementById('tmStatus'); if (!st) return;
+    st.innerHTML = `가상 프린터: <b>${T.power ? '전원 켜짐' : '전원 꺼짐'}</b> · 연결: <b>${dev.gatt.connected ? '연결됨' : '끊김'}</b><br>받은 데이터 ${T.packets}개 · 인쇄된 줄 ${T.rows} · 인쇄 ${T.jobs}장` + (T.failNext ? '<br>⚠ 다음 인쇄는 중간에 실패해요' : '');
+  }
+  function buildPanel() {
+    const wrap = document.querySelector('#admin .wrap'); if (!wrap) return;
+    const card = document.createElement('div'); card.className = 'card'; card.id = 'tmCard';
+    card.innerHTML = `<b>🧪 테스트 모드</b>
+      <div class="st" id="tmStatus"></div>
+      <div class="row"><button id="tmOff">프린터 전원 끄기</button><button id="tmOn">프린터 전원 켜기</button></div>
+      <div class="row" style="margin-top:8px"><button id="tmFail">다음 인쇄 실패시키기</button><button id="tmClear">가상 용지 비우기</button></div>
+      <label>가상 인쇄 속도 (줄당 ms, 작을수록 빠름)<input id="tmSpeed" type="range" min="0" max="40" value="${T.speed}"></label>
+      <label>항상 가상 카메라 쓰기<input id="tmFakeCam" type="checkbox" ${T.fakeCam ? 'checked' : ''}></label>
+      <p class="note">이 파일은 실제 프린터를 쓰지 않아요. 프린터 전원을 끄면 앱이 4초마다 다시 연결을 시도하고, 전원을 켜면 자동으로 다시 연결돼요(대기 화면에서는 설정한 확인 주기).</p>`;
+    const anchor = wrap.querySelector('#buildTag');
+    wrap.insertBefore(card, anchor ? anchor.nextSibling : wrap.firstChild.nextSibling);
+    document.getElementById('tmOff').onclick = () => { T.power = false; dev.gatt.disconnect(); refreshPanel(); };
+    document.getElementById('tmOn').onclick = () => { T.power = true; refreshPanel(); };
+    document.getElementById('tmFail').onclick = () => { T.failNext = !T.failNext; T.sinceFail = 0; refreshPanel(); };
+    document.getElementById('tmClear').onclick = () => { T.y = 0; T.rows = 0; T.jobs = 0; cv.height = 8; g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, 384, 8); refreshPaper(); refreshPanel(); };
+    document.getElementById('tmSpeed').oninput = e => { T.speed = +e.target.value; };
+    document.getElementById('tmFakeCam').onchange = e => { T.fakeCam = e.target.checked; try { localStorage.setItem('tm_fakecam', T.fakeCam ? '1' : '0'); } catch {} if (typeof startCamera === 'function') startCamera(); };
+    refreshPanel(); setInterval(refreshPanel, 1000);
+  }
+  window.__tmBuildPanel = buildPanel;
+})();
+</script>
+<!-- ===== /테스트 모드 ===== -->
