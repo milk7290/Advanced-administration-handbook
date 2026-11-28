@@ -61,12 +61,21 @@
   #rOk { padding:16px 36px; font-size:22px; font-weight:800; background:var(--accent); color:#001a33; border-radius:99px; }
 
   /* ----- 태블릿(갤럭시탭 A7 Lite 8.7인치 등) ----- */
-  @media (min-width:700px) and (orientation:portrait) {
-    #kiosk { max-width:760px; padding-left:24px; padding-right:24px; }
-    .logo { height:72px; } .date { font-size:32px; } .store { font-size:28px; }
-    #btnShot { padding:26px; font-size:30px; }
-    .copies button { width:64px; height:64px; } .copies b { font-size:40px; } .copies span { font-size:18px; }
-    #hint { font-size:18px; }
+  @media (min-width:520px) and (orientation:portrait) {
+    #kiosk { max-width:none; width:100%; padding:calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 22px); }
+    .top { min-height:84px; }
+    .logo { height:76px; } .date { font-size:34px; } .store { font-size:30px; max-width:62%; }
+    #btnAdmin { font-size:26px; padding:10px 14px; }
+    .stage { margin:14px 0; border-radius:26px; }
+    #hint { font-size:20px; min-height:28px; }
+    .copies { gap:26px; margin-top:12px; }
+    .copies button { width:72px; height:72px; font-size:34px; } .copies b { font-size:44px; min-width:48px; } .copies span { font-size:20px; }
+    #btnShot { margin-top:16px; padding:28px; font-size:32px; }
+    .chip { font-size:15px; padding:6px 14px; } #btnFlip { font-size:24px; padding:12px 18px; }
+    #kPreview { max-height:34vh; }
+    #rTitle { font-size:34px; } #rSub { font-size:22px; } #rBig { font-size:110px; } #rWarn { font-size:20px; }
+    #rOk { font-size:28px; padding:20px 48px; } #btnCancel { font-size:22px; padding:16px 36px; }
+    #admin .wrap { max-width:720px; } label { font-size:18px; }
   }
   @media (min-width:700px) and (orientation:landscape) {
     #kiosk { max-width:none; width:100%; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); grid-template-rows:auto 1fr auto auto; gap:12px 22px; padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 10px); }
@@ -208,6 +217,12 @@
             <option value="short">26.11.15</option>
             <option value="kor">11월 15일 (일)</option>
           </select></label>
+        <label>화면 방향 고정
+          <select id="orient">
+            <option value="portrait">세로</option>
+            <option value="landscape">가로</option>
+            <option value="auto">자동(고정 안 함)</option>
+          </select></label>
         <label>기본 카메라
           <select id="cam">
             <option value="front">전면 (손님이 화면을 볼 때)</option>
@@ -273,7 +288,7 @@ const log = m => { logEl.textContent += m + '\n'; logEl.scrollTop = logEl.scroll
 const setStatus = (m, cls='') => { $('status').textContent = m; $('status').className = cls; };
 
 // ---------- 설정 저장 ----------
-const SETTINGS = ['protocol','width','labelH','dither','bright','contrast','rotate','invert','chunk','delay','feed','ack','density','cd','cam','autoFs','hdrMode','storeName','maxCopies','settleWait','nextWait','logoShow','logoPrint','logoPct','dateShow','datePrint','dfont','dfmt'];
+const SETTINGS = ['protocol','width','labelH','dither','bright','contrast','rotate','invert','chunk','delay','feed','ack','density','cd','orient','cam','autoFs','hdrMode','storeName','maxCopies','settleWait','nextWait','logoShow','logoPrint','logoPct','dateShow','datePrint','dfont','dfmt'];
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('plp2') || '{}');
@@ -698,6 +713,13 @@ async function startCamera() {
   } catch (e) { $('camErr').hidden = false; log('카메라 사용 불가: ' + errText(e)); }
 }
 $('cam').addEventListener('change', () => { facing = $('cam').value === 'rear' ? 'environment' : 'user'; startCamera(); });
+// 안드로이드 크롬은 전체 화면일 때만 방향 잠금이 됩니다(그 외에는 태블릿 설정의 '세로 방향 고정' 사용)
+function lockOrientation() {
+  const o = $('orient').value;
+  try { if (o === 'auto') screen.orientation?.unlock?.(); else screen.orientation?.lock?.(o).catch(() => {}); } catch {}
+}
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) lockOrientation(); });
+$('orient').addEventListener('change', lockOrientation);
 $('btnFs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
 $('btnFlip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; startCamera(); };
 $('btnFile').onclick = () => $('file').click();
@@ -755,12 +777,22 @@ function cancelJob() {
 $('btnCancel').onclick = cancelJob;
 $('cdCancel').onclick = cancelJob;
 
+// 화면(미리보기)에 보이는 부분(object-fit:cover로 잘린 영역)만 잘라서 인쇄 → 보이는 그대로 인쇄됨
+function captureVisible(v) {
+  const vw = v.videoWidth, vh = v.videoHeight, cw = v.clientWidth || vw, ch = v.clientHeight || vh;
+  const k = Math.max(cw / vw, ch / vh);
+  const sw = Math.min(vw, Math.round(cw / k)), sh = Math.min(vh, Math.round(ch / k));
+  const sx = Math.round((vw - sw) / 2), sy = Math.round((vh - sh) / 2);
+  const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+  c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
+  return c;
+}
 async function kioskShot() {
   if (busy) return;
   const v = $('video');
   if (!isConnected()) return refreshKiosk();
   if (!v.videoWidth) { $('hint').textContent = '카메라를 준비하고 있어요. 잠시 후 다시 눌러 주세요'; return; }
-  if ($('autoFs').checked && !document.fullscreenElement) { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} }
+  if ($('autoFs').checked && !document.fullscreenElement) { try { document.documentElement.requestFullscreen?.().then(lockOrientation).catch(() => {}); } catch {} }
   busy = true; cancelled = false; refreshKiosk();
   const total = copies;
   try {
@@ -768,8 +800,7 @@ async function kioskShot() {
     for (let i = cd; i > 0 && !cancelled; i--) { $('count').hidden = false; $('cdNum').textContent = i; await sleep(1000); }
     $('count').hidden = true;
     if (cancelled) return;
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-    c.getContext('2d').drawImage(v, 0, 0);
+    const c = captureVisible(v);
     $('flash').classList.add('on'); setTimeout(() => $('flash').classList.remove('on'), 200);
     lastSource = c; render();
     const kp = $('kPreview'); kp.width = lastBits.w; kp.height = lastBits.h; kp.getContext('2d').drawImage($('preview'), 0, 0);

@@ -139,7 +139,8 @@ Bluefy는 `requestDevice` 옵션의 형식에 매우 민감하다. 다음을 지
 
 ### 4-4. 태블릿(갤럭시탭 A7 Lite 8.7인치, CSS 뷰포트 약 1005×600 가로 / 600×1005 세로) 최적화
 - `@media (min-width:700px) and (orientation:landscape)`: 손님 화면을 2열 그리드로(왼쪽 카메라 `1.55fr`, 오른쪽 `1fr` 최소 300px에 머리띠→안내→장수→촬영 버튼). 진행 오버레이도 좌우 배치(왼쪽 미리보기, 오른쪽 문구/버튼). **스크롤 없이 한 화면**에 들어가야 한다(높이 540~600px에서 검증).
-- 세로(`orientation:portrait`, 폭≥700px): 최대폭 760px, 로고 72px, 날짜 32px, 촬영 버튼 30px, 장수 버튼 64px.
+- **세로가 기본 설치 방향**: `@media (min-width:520px) and (orientation:portrait)`(A7 Lite 세로 CSS 폭≈600px)에서 폭 제한 없이 화면을 꽉 채우고 로고 76px, 날짜 34px, 촬영 버튼 32px, 장수 버튼 72px, 진행 오버레이 글자도 키운다. 설정 `화면 방향 고정`(세로/가로/자동, 기본 세로): 전체 화면 진입 시 `screen.orientation.lock()` 시도(안드로이드 크롬은 전체 화면에서만 가능, 실패는 무시).
+- **보이는 그대로 인쇄(WYSIWYG)**: 미리보기는 `object-fit:cover`로 잘려 보이므로, 촬영 시 같은 비율로 중앙 크롭한 영역만 캔버스로 잘라 인쇄한다(`k=max(cw/vw,ch/vh)`, `sw=cw/k`, `sh=ch/k`).
 - 기본 카메라는 **전면**(설정에서 후면 선택), 전면일 때 미리보기만 좌우 반전(`scaleX(-1)`).
 - `overscroll-behavior:none`(당겨서 새로고침 방지), `touch-action:manipulation`, 높이 `100dvh`.
 - 첫 촬영 때 `requestFullscreen()`(설정으로 끌 수 있음), 관리자에 '전체 화면' 버튼.
