@@ -18,7 +18,7 @@ s, n = re.subn(r"const DEFAULT_LOGO = 'data:image/[a-z]+;base64,[A-Za-z0-9+/=]+'
                lambda m: "const DEFAULT_LOGO = '" + logo + "';", s)
 assert n == 1
 s = s.replace("const DEFAULT_LOGO_COLOR = false;", "const DEFAULT_LOGO_COLOR = true;", 1)
-s = s.replace("const BUILD_KIND = '밥테일용';", "const BUILD_KIND = 'PHOTO BOX 배포용';", 1)
+s = s.replace("const BUILD_KIND = '밥테일';", "const BUILD_KIND = 'PHOTO BOX';", 1)
 s = s.replace('placeholder="예: 행복한 빵집" value="밥테일베이커리"', 'placeholder="예: 행복한 빵집" value=""', 1)
 s = s.replace('id="logoPct" type="range" min="20" max="80" value="42"', 'id="logoPct" type="range" min="20" max="80" value="46"', 1)
 s = s.replace('<title>밥테일 즉석 인쇄</title>', '<title>PHOTO BOX 즉석 인쇄</title>', 1)
