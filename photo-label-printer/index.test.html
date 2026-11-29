@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>[테스트] PHOTO BOX 즉석 인쇄</title>
 
 <style>
@@ -1439,7 +1442,7 @@ $('btnMute').onclick = () => { $('muted').checked = !$('muted').checked; saveSet
 $('muted').addEventListener('change', () => { refreshMute(); if (isMuted()) stopVoice(); bgmApply(300); });
 $('bgmVol').addEventListener('input', () => bgmApply(100));
 $('bgmOn').addEventListener('change', () => { if ($('bgmOn').checked) { if (!idle) bgmStart(); } else bgmStop(300); });
-document.addEventListener('pointerdown', () => { if (!idle) bgmStart(); }, true);      // 대기 화면 없이 쓸 때도 첫 터치에서 시작
+['pointerup', 'click'].forEach(ev => document.addEventListener(ev, () => { if (!idle) bgmStart(); }, true));      // 대기 화면 없이 쓸 때도 첫 터치에서 시작
 document.addEventListener('visibilitychange', () => { if (document.hidden) { try { bgm.pause(); } catch {} } else if (bgmWanted) bgmStart(); });
 loadVoices(); refreshMute();
 
@@ -1497,7 +1500,8 @@ function wake() {
   sfx('wake'); bgmStart(); voice(isConnected() || reconnecting ? 'welcome' : 'noprinter');
   refreshKiosk();
 }
-$('idle').addEventListener('pointerdown', e => { e.preventDefault(); wake(); });
+// 터치는 손을 뗄 때(pointerup/click)부터 '사용자 조작'으로 인정돼서(전체 화면·소리 재생 허용) 거기서 깨움
+['pointerup', 'click'].forEach(ev => $('idle').addEventListener(ev, e => { e.preventDefault(); wake(); }));
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, true));
 $('btnIdleNow').onclick = () => { $('adminClose').onclick(); enterIdle(); };
 setInterval(() => {
@@ -1526,6 +1530,7 @@ $('pwSave').onclick = () => {
 };
 
 window.addEventListener('beforeunload', e => { if (isConnected()) { e.preventDefault(); e.returnValue = ''; } });   // 실수로 새로고침하면 프린터 연결이 풀림
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 $('buildTag').textContent = '버전: ' + BUILD + ' · ' + BUILD_KIND;
 Promise.all([loadLogo(), loadPrintLogo()]).then(() => { applyHeader(); if (lastSource) render(); });
 applyHeader(); setInterval(applyHeader, 60000);

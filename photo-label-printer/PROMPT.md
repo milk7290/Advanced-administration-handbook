@@ -189,6 +189,14 @@ Bluefy는 `requestDevice` 옵션의 형식에 매우 민감하다. 다음을 지
 - 마지막 장의 '확인'을 누르면(또는 확인 대기 2분 방치) 진행 오버레이를 닫고 **곧바로 대기(첫) 화면으로** 이동(`enterIdle()`, 대기 화면 사용이 꺼져 있으면 촬영 화면 유지). 취소/실패 후에는 이동하지 않는다. 마지막 안내 음성("또 오세요")은 끊지 않고 끝까지 재생.
 - 대기 화면 진입 시 배경음악은 **`bgmHold`초(기본 10초) 더 유지한 뒤 2초에 걸쳐 서서히 꺼짐**(`bgmStop(2000, hold)`); 그 사이에 다시 터치하면 타이머를 취소하고 계속 재생.
 
+### 4-10. 설치형 앱(PWA)과 터치 제스처
+- **전체 화면/소리 재생은 '사용자 조작' 직후에만 허용**된다. 터치에서는 `pointerdown`이 아니라 **`pointerup`/`click`** 만 조작으로 인정되므로, 대기 화면 깨우기·배경음악 시작·전체 화면 요청(`requestFullscreen`)은 `pointerup`과 `click`에서 처리한다(`pointerdown` 단독으로는 깨우지 않음).
+- `pwa/manifest.webmanifest`: `display:"fullscreen"`, `orientation:"portrait"`, `start_url:"/"`, 아이콘 192·512·512 maskable(PHOTO BOX 로고를 어두운 배경 중앙에, 무게 중심 보정 포함; `tools/make_icons.py`).
+- `pwa/sw.js`: 설치 시 `'/'` 저장, 시작 화면 내비게이션은 **저장본을 먼저 보여 주고(stale-while-revalidate) 뒤에서 최신본을 받아 갱신**, 서버가 없고 저장본도 없으면 안내 문구(503). 그 외 요청은 건드리지 않음. → 서버(Termux)가 아직 안 켜진 부팅 직후에도 앱이 열림.
+- HTML: `<link rel="manifest">`, 아이콘 링크, `http(s)`로 열었을 때만 `serviceWorker.register('sw.js')`.
+- 검증(Playwright, 로컬 정적 서버): 서비스 워커 활성, 매니페스트 파싱, `Page.getInstallabilityErrors` 비어 있음, 서버를 끈 뒤에도 저장본으로 첫 화면 표시, `pointerdown`만으로는 깨어나지 않고 `pointerup`에서 깨어나며 전체 화면 요청 1회.
+- `tools/build_dist.py` 가 `dist/photobox-app.zip`(index.html, test.html, manifest, sw.js, 아이콘)을 만든다.
+
 ## 5. 로고와 날짜
 
 ### 로고

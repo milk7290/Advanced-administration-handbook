@@ -31,3 +31,17 @@ for name in ('index.public.html', 'index.test.html'):
     assert n == 1, 'DEFAULT_BGM 자리를 찾지 못했어요'
     open(os.path.join(out, name), 'w', encoding='utf-8').write(s)
     print('dist/%s  %d KB  (배경음악 %s)' % (name, len(s) // 1024, '포함' if bgm else '없음'))
+
+# --- 설치형(PWA) 파일 + 한 번에 복사하는 zip ---
+import shutil
+import zipfile
+pwa = os.path.join(here, 'pwa')
+for name in sorted(os.listdir(pwa)):
+    shutil.copy(os.path.join(pwa, name), os.path.join(out, name))
+zpath = os.path.join(out, 'photobox-app.zip')
+with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
+    z.write(os.path.join(out, 'index.public.html'), 'index.html')      # 실제용 → index.html
+    z.write(os.path.join(out, 'index.test.html'), 'test.html')         # 시험용 → test.html
+    for name in sorted(os.listdir(pwa)):
+        z.write(os.path.join(pwa, name), name)
+print('dist/photobox-app.zip  %d KB  (index.html, test.html, manifest, sw.js, 아이콘)' % (os.path.getsize(zpath) // 1024))
