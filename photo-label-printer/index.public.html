@@ -562,6 +562,21 @@ async function autoReconnect() {
     }
   } finally { reconnecting = false; updateButtons(); }
 }
+// 지원: 크롬의 getDevices() — 이전에 '연결 허용'한 기기를 선택 창 없이 되살림. 지원하지 않으면 아무 일도 하지 않음.
+async function restoreDevice() {
+  try {
+    if (device || !navigator.bluetooth || typeof navigator.bluetooth.getDevices !== 'function') return false;
+    const list = await navigator.bluetooth.getDevices();
+    const d = list.find(x => /^YHK/i.test(x.name || '')) || list[0];
+    if (!d) { log('이전에 연결한 프린터가 없어요(처음 한 번은 ⚙ → 프린터 연결)'); return false; }
+    device = d; connectGen++; manualDisconnect = false;
+    d.addEventListener('gattserverdisconnected', onDisconnected);
+    log('이전에 연결한 프린터를 찾았어요: ' + (d.name || d.id));
+    setStatus('이전 프린터에 다시 연결하는 중…');
+    autoReconnect();
+    return true;
+  } catch (e) { log('프린터 자동 복원은 이 브라우저에서 쓸 수 없어요: ' + errText(e)); return false; }
+}
 async function connect() {
   if (!navigator.bluetooth) {
     setStatus('이 브라우저는 Web Bluetooth 미지원 (안드로이드 크롬 / 아이폰은 Bluefy 앱 사용)', 'bad');
@@ -1354,6 +1369,7 @@ function wake() {
   if ($('autoFs').checked && !document.fullscreenElement) { try { document.documentElement.requestFullscreen?.().then(lockOrientation).catch(() => {}); } catch {} }
   startCamera();
   if (device && !manualDisconnect && !isConnected() && !reconnecting) autoReconnect();   // 깨우면 프린터 연결부터 바로 확인
+  if (!device) restoreDevice();
   sfx('wake'); bgmStart(); voice(isConnected() || reconnecting ? 'welcome' : 'noprinter');
   refreshKiosk();
 }
@@ -1388,6 +1404,7 @@ $('pwSave').onclick = () => {
 
 window.addEventListener('beforeunload', e => { if (isConnected()) { e.preventDefault(); e.returnValue = ''; } });   // 실수로 새로고침하면 프린터 연결이 풀림
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+restoreDevice();                      // 재부팅 후에도 이전 프린터에 자동으로 다시 연결(가능한 경우)
 $('buildTag').textContent = '버전: ' + BUILD + ' · ' + BUILD_KIND;
 Promise.all([loadLogo(), loadPrintLogo()]).then(() => { applyHeader(); if (lastSource) render(); });
 applyHeader(); setInterval(applyHeader, 60000);

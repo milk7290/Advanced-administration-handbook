@@ -197,6 +197,10 @@ Bluefy는 `requestDevice` 옵션의 형식에 매우 민감하다. 다음을 지
 - 검증(Playwright, 로컬 정적 서버): 서비스 워커 활성, 매니페스트 파싱, `Page.getInstallabilityErrors` 비어 있음, 서버를 끈 뒤에도 저장본으로 첫 화면 표시, `pointerdown`만으로는 깨어나지 않고 `pointerup`에서 깨어나며 전체 화면 요청 1회.
 - `tools/build_dist.py` 가 `dist/photobox-app.zip`(index.html, test.html, manifest, sw.js, 아이콘)을 만든다.
 
+### 4-11. 재부팅 후 프린터 자동 복원
+- 시작 시(및 깨울 때 기기가 없으면) `restoreDevice()`: `navigator.bluetooth.getDevices()`가 있으면 이전에 허용한 기기 중 `YHK*`(없으면 첫 번째)를 골라 `device`로 삼고 `gattserverdisconnected` 리스너를 달고 `autoReconnect()`로 연결을 시도한다. 기기가 꺼져 있으면 재시도(평소 4초, 대기 화면 중 설정값 30초)하다가 켜지면 연결. `getDevices` 미지원/기기 없음/예외는 조용히 무시(로그만).
+- 검증: 이전 기기 있음→터치 없이 연결됨, 미지원·기기 없음→오류 없이 미연결, 프린터 꺼짐→켜면 자동 연결.
+
 ## 5. 로고와 날짜
 
 ### 로고
