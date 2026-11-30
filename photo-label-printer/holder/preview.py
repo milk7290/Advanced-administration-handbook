@@ -8,17 +8,21 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 here = os.path.dirname(os.path.abspath(__file__))
-panel = trimesh.load(os.path.join(here, 'front_panel.stl'))
+body = trimesh.load(os.path.join(here, 'holder_body.stl'))
+cover = trimesh.load(os.path.join(here, 'holder_cover.stl'))
 base = trimesh.load(os.path.join(here, 'base.stl'))
 
 def box(x0, x1, y0, y1, z0, z1):
     b = trimesh.creation.box(extents=[x1 - x0, y1 - y0, z1 - z0]); b.apply_translation([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); return b
 z_tab0 = 40.5 + 22 + 8
-tablet = box(-62.35, 62.35, -8.0, 0, z_tab0 + 0.3, z_tab0 + 0.3 + 212.5)
-printer = box(-42.5, 42.5, 2 - 42.5, 2 + 42.5, 0, 40)
-SCENE = [(base, (0.62, 0.66, 0.72)), (panel, (0.85, 0.64, 0.25)), (tablet, (0.17, 0.24, 0.31)), (printer, (0.91, 0.30, 0.24))]
+tablet = box(-62.35, 62.35, 3.15, 11.15, z_tab0 + 0.3, z_tab0 + 0.3 + 212.5)
+printer = box(-42.5, 42.5, 7.8 - 42.5, 7.8 + 42.5, 0, 40)
+BASE_C, BODY_C, COVER_C, TAB_C, PRN_C = (0.62, 0.66, 0.72), (0.85, 0.64, 0.25), (0.95, 0.80, 0.45), (0.17, 0.24, 0.31), (0.91, 0.30, 0.24)
+SCENE = [(base, BASE_C), (body, BODY_C), (cover, COVER_C), (tablet, TAB_C), (printer, PRN_C)]
+SCENE_NOCOVER = [(base, BASE_C), (body, BODY_C), (tablet, TAB_C), (printer, PRN_C)]
 
-def render(azim, elev, W=560, H=640, scale=1.55):
+def render(azim, elev, W=560, H=640, scale=1.55, scene=None):
+    scene = scene or SCENE
     a, e = np.radians(azim), np.radians(elev)
     # 카메라: 앞(-Y)에서 보는 것을 azim=0 으로
     Rz = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
@@ -26,7 +30,7 @@ def render(azim, elev, W=560, H=640, scale=1.55):
     R = Rx @ Rz
     img = np.ones((H, W, 3)); zb = np.full((H, W), -1e9)
     L = np.array([-0.4, -0.7, 0.6]); L /= np.linalg.norm(L)
-    for m, col in SCENE:
+    for m, col in scene:
         v = (m.vertices - [0, 0, 140]) @ R.T            # x'=가로, y'=깊이(+가 뒤), z'=세로
         n = m.face_normals @ R.T
         for f, nn in zip(m.faces, n):
@@ -52,8 +56,8 @@ def render(azim, elev, W=560, H=640, scale=1.55):
             sub[upd] = z[upd]; im[upd] = np.array(col) * sh
     return img
 
-fig, axs = plt.subplots(1, 4, figsize=(18, 6.4), dpi=110)
-views = [('Front', 0, 0), ('Front 3/4', 35, 18), ('Side', 90, 0), ('Back 3/4', 215, 18)]
-for ax, (t, az, el) in zip(axs, views):
-    ax.imshow(render(az, el)); ax.set_title(t); ax.axis('off')
+fig, axs = plt.subplots(1, 5, figsize=(22, 6.4), dpi=100)
+views = [('Front', 0, 0, None), ('Front 3/4', 35, 18, None), ('Cover removed', 20, 12, SCENE_NOCOVER), ('Side', 90, 0, None), ('Back 3/4', 215, 18, None)]
+for ax, (t, az, el, sc) in zip(axs, views):
+    ax.imshow(render(az, el, scene=sc)); ax.set_title(t); ax.axis('off')
 plt.tight_layout(); plt.savefig(os.path.join(here, 'preview.png')); print('saved')
