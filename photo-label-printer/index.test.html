@@ -43,6 +43,7 @@
   #video { width:100%; height:100%; object-fit:cover; display:block; }
   #video.mirror { transform:scaleX(-1); }
   #camErr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; background:#000; }
+  #btnBack { position:absolute; left:10px; bottom:10px; z-index:2; background:rgba(0,0,0,.6); color:#fff; border-radius:99px; padding:12px 18px; font-size:16px; font-weight:700; }
   #btnFlip { position:absolute; right:10px; top:10px; background:rgba(0,0,0,.45); border-radius:99px; padding:10px 14px; font-size:18px; }
   #count { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:140px; font-weight:800; text-shadow:0 4px 24px rgba(0,0,0,.6); background:rgba(0,0,0,.25); }
   #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .2s; }
@@ -76,6 +77,7 @@
     .copies button { width:72px; height:72px; font-size:34px; } .copies b { font-size:44px; min-width:48px; } .copies span { font-size:20px; }
     #btnShot { margin-top:16px; padding:28px; font-size:32px; }
     .chip { font-size:15px; padding:6px 14px; } #btnFlip { font-size:24px; padding:12px 18px; }
+    #btnBack { left:14px; bottom:14px; font-size:20px; padding:14px 24px; }
     #kPreview { max-height:34vh; }
     #rTitle { font-size:34px; } #rSub { font-size:22px; } #rBig { font-size:110px; } #rWarn { font-size:20px; }
     #rOk { font-size:28px; padding:20px 48px; } #btnCancel { font-size:22px; padding:16px 36px; }
@@ -228,6 +230,7 @@
     <video id="video" playsinline muted autoplay></video>
     <div id="camErr" hidden>카메라를 사용할 수 없어요.<br>브라우저의 카메라 권한을 허용해 주세요.</div>
     <button id="btnFlip" aria-label="카메라 전환">🔄</button>
+    <button id="btnBack" aria-label="취소하고 처음 화면으로">← 처음으로</button>
     <div id="count" hidden><span id="cdNum"></span><button id="cdCancel">취소</button></div>
     <div id="flash"></div>
   </div>
@@ -1128,7 +1131,7 @@ $('file').onchange = async e => {
 };
 
 // ---------- 손님용(키오스크) 화면 ----------
-let busy = false, printing = false, cancelled = false, copies = 1, pendingOk = null;
+let busy = false, printing = false, cancelled = false, copies = 1, pendingOk = null, backRequested = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const maxCopies = () => Math.max(1, Math.min(10, +$('maxCopies').value || 5));
 function setCopies(n) {
@@ -1146,6 +1149,7 @@ function refreshKiosk() {
   $('chip').className = 'chip ' + (ok ? 'ok' : 'bad');
   $('btnShot').disabled = busy || !ok;
   $('hint').textContent = ok ? '버튼을 누르면 사진이 바로 인쇄돼요' : '프린터가 준비되지 않았어요. 직원에게 알려 주세요';
+  $('btnBack').hidden = !$('idleOn').checked;        // 첫 화면(대기 화면)을 쓸 때만 '처음으로' 버튼 표시
   setCopies(copies);
 }
 function showResult(title, sub, okLabel, showCancel, warn = false, big = '') {
@@ -1242,14 +1246,21 @@ async function kioskShot() {
         await countdownC(nw, t => { sfx('tick'); showResult('다음 장 준비 중이에요', `${i + 1}번째 장을 곧 인쇄해요`, null, true, false, String(t)); });
       }
     }
-    if (cancelled) { stopVoice(); sfx('cancel'); voice('cancel'); showResult('취소했어요', '', null, false); await sleep(1500); }
+    if (cancelled && !backRequested) { stopVoice(); sfx('cancel'); voice('cancel'); showResult('취소했어요', '', null, false); await sleep(1500); }
   } finally {
     printing = false; pendingOk = null; lastActive = Date.now();
     $('count').hidden = true; $('result').hidden = true; busy = false; setCopies(1); refreshKiosk();
-    if (toIdle && $('idleOn').checked) enterIdle();      // 첫 화면(Touch 화면)으로 돌아감
+    if ((toIdle || backRequested) && $('idleOn').checked) enterIdle();      // 첫 화면(Touch 화면)으로 돌아감
+    backRequested = false;
   }
 }
 $('btnShot').onclick = kioskShot;
+// '처음으로': 촬영 화면에서 취소하고 첫 화면으로. 촬영이 진행 중이면(카운트다운 등) 그것도 함께 취소.
+$('btnBack').onclick = () => {
+  stopVoice();
+  if (busy) { backRequested = true; cancelJob(); }
+  else enterIdle();
+};
 
 // ---------- 소리(효과음 · 음성 안내) ----------
 // 효과음은 코드로 합성(파일 없음). 음성 안내는 관리자가 올린 파일을 이 기기(IndexedDB)에 저장해 재생.
