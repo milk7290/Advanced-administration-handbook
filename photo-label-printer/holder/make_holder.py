@@ -26,6 +26,7 @@ PLATE_W = 220.0                               # 앞판 폭
 COV_T = 3.0                                   # 앞 덮개 두께
 BACK_T = 4.0                                  # 본체 뒤판 두께
 LIP_S, LIP_TB = 6.0, 11.5                     # 덮개가 가리는 베젤 폭(좌우 / 위아래)
+TOP_EXTRA = 15.0                              # 태블릿 윗끝 위로 더 올린 판 높이(위쪽을 튼튼하게)
 CAM_R, CAM_DZ = 5.0, 7.5                      # 카메라 홈 반지름, 태블릿 윗끝에서 중심까지 거리
 GAP_ABOVE_PRN = 22.0                          # 프린터 구멍 위 ~ 태블릿 칸 아래 사이 띠 높이
 LEDGE_T = 8.0                                 # 태블릿 아래 받침 높이
@@ -41,7 +42,8 @@ pk_w, pk_h, pk_d = TAB_W + 2 * FIT, TAB_H + 2 * FIT, TAB_T + 2 * FIT   # 태블�
 slot_w, slot_h = PRN_W + 2 * PRN_FIT, PRN_H + PRN_FIT
 z_ledge0 = slot_h + GAP_ABOVE_PRN
 z_tab0 = z_ledge0 + LEDGE_T                   # 태블릿 아래 끝
-z_top = z_tab0 + pk_h                         # 앞판 윗면
+z_tab_top = z_tab0 + pk_h                     # 태블릿 윗끝
+z_top = z_tab_top + TOP_EXTRA                 # 앞판 윗면
 hx = pk_w / 2
 Y_BODY0, Y_BODY1 = COV_T, COV_T + pk_d + BACK_T     # 본체 앞면 ~ 뒷면
 Y_POCKET1 = COV_T + pk_d                            # 칸 뒷면
@@ -72,16 +74,15 @@ def diff(a, cuts):
 
 
 SLOT = box(-slot_w / 2, slot_w / 2, -1, Y_BODY1 + 1, -1, slot_h)                       # 프린터 구멍(반쯤 걸침)
-BTN = box(hx - 0.01, hx + 14.0, -1, Y_BODY1 + 1, z_top - 95, z_top - 20)         # 오른쪽 가장자리: 전원/볼륨 버튼 접근 홈
 
 # ---------------- 본체 ----------------
 body = union([box(-PLATE_W / 2, PLATE_W / 2, Y_BODY0, Y_BODY1, 0, z_top)]
              + [box(sx * leg_c - PEG_W / 2, sx * leg_c + PEG_W / 2, Y_BODY0, Y_BODY1, -PEG_H, 0.5) for sx in (-1, 1)])
 body = diff(body, [
-    SLOT, BTN,
+    SLOT,
     box(-hx, hx, Y_BODY0 - 1, Y_POCKET1, z_tab0, z_top + 1),                           # 태블릿 칸(앞·위로 열림)
     box(-CENTER_OPEN, CENTER_OPEN, Y_BODY0 - 1, Y_BODY1 + 1, z_ledge0, z_tab0 + WIN_RIM),   # 아래 가운데: 스피커·충전 케이블 통로(뒤로 열림)
-    box(-(hx - WIN_RIM), hx - WIN_RIM, Y_POCKET1 - 1, Y_BODY1 + 1, z_tab0 + WIN_RIM, z_top - WIN_RIM),  # 뒤쪽 타공 창
+    box(-(hx - WIN_RIM), hx - WIN_RIM, Y_POCKET1 - 1, Y_BODY1 + 1, z_tab0 + WIN_RIM, z_tab_top - WIN_RIM),  # 뒤쪽 타공 창
 ] + [cyl(x, z, PIN_R + 0.2, Y_BODY0 - 1, Y_BODY0 + PIN_H + 0.5) for x, z in PINS])      # 핀 구멍
 body.export(os.path.join(here, 'holder_body.stl'))
 
@@ -89,9 +90,9 @@ body.export(os.path.join(here, 'holder_body.stl'))
 cover = union([box(-PLATE_W / 2, PLATE_W / 2, 0, COV_T, 0, z_top)]
               + [cyl(x, z, PIN_R, COV_T - 0.1, COV_T + PIN_H) for x, z in PINS])
 cover = diff(cover, [
-    SLOT, BTN,
-    box(-(hx - LIP_S), hx - LIP_S, -1, COV_T + 1, z_tab0 + LIP_TB, z_top - LIP_TB),     # 화면 창
-    cyl(0, z_top - CAM_DZ, CAM_R, -1, COV_T + 1),                                       # 카메라 홈(화면 창과 이어짐)
+    SLOT,
+    box(-(hx - LIP_S), hx - LIP_S, -1, COV_T + 1, z_tab0 + LIP_TB, z_tab_top - LIP_TB),     # 화면 창
+    cyl(0, z_tab_top - CAM_DZ, CAM_R, -1, COV_T + 1),                                       # 카메라 홈(화면 창과 이어짐)
 ])
 cover.export(os.path.join(here, 'holder_cover.stl'))
 
