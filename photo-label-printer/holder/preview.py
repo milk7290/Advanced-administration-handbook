@@ -15,7 +15,7 @@ def box(x0, x1, y0, y1, z0, z1):
     b = trimesh.creation.box(extents=[x1 - x0, y1 - y0, z1 - z0]); b.apply_translation([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); return b
 z_tab0 = 40.5 + 22 + 8
 tablet = box(-62.35, 62.35, -8.0, 0, z_tab0 + 0.3, z_tab0 + 0.3 + 212.5)
-printer = box(-42.5, 42.5, 3 - 42.5, 3 + 42.5, 0, 40)
+printer = box(-42.5, 42.5, 2 - 42.5, 2 + 42.5, 0, 40)
 SCENE = [(base, (0.62, 0.66, 0.72)), (panel, (0.85, 0.64, 0.25)), (tablet, (0.17, 0.24, 0.31)), (printer, (0.91, 0.30, 0.24))]
 
 def render(azim, elev, W=560, H=640, scale=1.55):
