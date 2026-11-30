@@ -136,3 +136,10 @@ Web Bluetooth/카메라는 **HTTPS 또는 `http://localhost`** 에서만 동작�
 3. 확인: `grep -o "const BUILD = '[^']*'" ~/app/index.html` → 새 버전 이름이 나와야 함
 4. 앱(PHOTO BOX)을 열면 화면은 옛 버전이지만 뒤에서 새 버전을 받아 두고, **⚙ 맨 위에 '새 버전이 준비됐어요 — 지금 적용' 버튼**이 나옵니다. 누르거나 앱을 완전히 닫았다 다시 열면 적용됩니다. 프린터 연결이 없는 첫 화면에서는 자동으로 적용됩니다.
 5. ⚙ 맨 위 '버전' 줄로 현재 버전을 확인합니다.
+
+## 설정에서 업데이트 (명령어 없이)
+`server.py`(zip 안에 들어 있음)로 서버를 켜면, 앱 ⚙ 맨 위의 **📥 다운로드 폴더의 새 파일로 업데이트** 버튼으로 업데이트할 수 있습니다.
+- 서버 켜기(`python -m http.server` 대신): `cd ~/app && python server.py`
+- 새 `photobox-app.zip` 을 다운로드 폴더에 받고 → 버튼을 누르면 서버가 가장 최근 zip 을 `~/app` 에 풀어 덮어쓰고 앱이 새 버전으로 다시 시작합니다.
+- 서버는 같은 기기(localhost)의 요청만 받고, 정해진 파일 이름(index.html, test.html, sw.js, manifest, 아이콘, server.py)만 풀어 씁니다.
+- 처음 한 번은 옛 방식(`unzip -o`)으로 `server.py` 를 받아야 합니다.
