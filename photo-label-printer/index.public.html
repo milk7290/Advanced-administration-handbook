@@ -44,6 +44,9 @@
   #video.mirror { transform:scaleX(-1); }
   #camErr { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; background:#000; }
   #btnBack { position:absolute; left:10px; bottom:10px; z-index:2; background:rgba(0,0,0,.6); color:#fff; border-radius:99px; padding:12px 18px; font-size:16px; font-weight:700; }
+  #btnMirror { position:absolute; right:10px; bottom:10px; z-index:2; background:rgba(0,0,0,.6); color:#fff; border-radius:99px; padding:12px 18px; font-size:16px; font-weight:700; }
+  #btnMirror.on { background:#4da3ff; color:#001a33; }
+  #cdMsg { font-size:28px; font-weight:800; line-height:1.35; text-align:center; padding:0 16px; white-space:pre-line; text-shadow:0 2px 12px rgba(0,0,0,.85); }
   #btnFlip { position:absolute; right:10px; top:10px; background:rgba(0,0,0,.45); border-radius:99px; padding:10px 14px; font-size:18px; }
   #count { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:140px; font-weight:800; text-shadow:0 4px 24px rgba(0,0,0,.6); background:rgba(0,0,0,.25); }
   #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .2s; }
@@ -78,6 +81,8 @@
     #btnShot { margin-top:16px; padding:28px; font-size:32px; }
     .chip { font-size:15px; padding:6px 14px; } #btnFlip { font-size:24px; padding:12px 18px; }
     #btnBack { left:14px; bottom:14px; font-size:20px; padding:14px 24px; }
+    #btnMirror { right:14px; bottom:14px; font-size:20px; padding:14px 24px; }
+    #cdMsg { font-size:36px; }
     #kPreview { max-height:34vh; }
     #rTitle { font-size:34px; } #rSub { font-size:22px; } #rBig { font-size:110px; } #rWarn { font-size:20px; }
     #rOk { font-size:28px; padding:20px 48px; } #btnCancel { font-size:22px; padding:16px 36px; }
@@ -231,7 +236,8 @@
     <div id="camErr" hidden>카메라를 사용할 수 없어요.<br>브라우저의 카메라 권한을 허용해 주세요.</div>
     <button id="btnFlip" aria-label="카메라 전환">🔄</button>
     <button id="btnBack" aria-label="취소하고 처음 화면으로">← 처음으로</button>
-    <div id="count" hidden><span id="cdNum"></span><button id="cdCancel">취소</button></div>
+    <button id="btnMirror" aria-label="사진 좌우반전">↔ 좌우반전 끔</button>
+    <div id="count" hidden><div id="cdMsg"></div><span id="cdNum"></span><button id="cdCancel">취소</button></div>
     <div id="flash"></div>
   </div>
   <div id="hint"></div>
@@ -290,7 +296,7 @@
 <!-- 비밀번호 -->
 <div id="pwModal" hidden>
   <div class="box">
-    <h2>🔒 관리자 비밀번호</h2>
+    <h2 id="pwTitle">🔒 관리자 비밀번호</h2>
     <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
     <p id="pwErr" hidden>비밀번호가 맞지 않아요</p>
     <div class="row"><button id="pwCancel">취소</button><button id="pwOk" class="primary">확인</button></div>
@@ -380,6 +386,11 @@
         <label>대기 화면 'Touch' 문구<input id="idleTouchMsg" type="text" maxlength="20" value="Touch"></label>
         <label>대기 중 프린터 확인 주기(초)<input id="idleCheck" type="number" value="30" min="5" max="300" style="width:80px"></label>
         <div class="row" style="margin:6px 0 10px"><button id="btnIdleNow">대기 화면 미리보기</button></div>
+        <label>사진 좌우반전 기본값 (손님이 화면에서 바꿀 수 있어요)
+          <select id="mirrorDefault">
+            <option value="off">끔 (보이는 그대로)</option>
+            <option value="on">켬 (거울처럼)</option>
+          </select></label>
         <label>기본 카메라
           <select id="cam">
             <option value="front">전면 (손님이 화면을 볼 때)</option>
@@ -473,7 +484,7 @@ const log = m => { logEl.textContent += m + '\n'; logEl.scrollTop = logEl.scroll
 const setStatus = (m, cls='') => { $('status').textContent = m; $('status').className = cls; };
 
 // ---------- 설정 저장 ----------
-const SETTINGS = ['protocol','width','labelH','dither','bright','contrast','rotate','invert','chunk','delay','feed','ack','density','cd','idleOn','idleTheme','idleSec','idleMsg','idleTouchMsg','idleCheck','orient','cam','autoFs','hdrMode','storeName','logoColor','muted','sfxOn','sfxVol','voiceOn','voiceVol','ttsFallback','attractMin','bgmOn','bgmVol','bgmDuck','bgmHold','maxCopies','settleWait','nextWait','logoShow','logoPrint','logoPct','dateShow','datePrint','dfont','dfmt'];
+const SETTINGS = ['protocol','width','labelH','dither','bright','contrast','rotate','invert','chunk','delay','feed','ack','density','cd','mirrorDefault','idleOn','idleTheme','idleSec','idleMsg','idleTouchMsg','idleCheck','orient','cam','autoFs','hdrMode','storeName','logoColor','muted','sfxOn','sfxVol','voiceOn','voiceVol','ttsFallback','attractMin','bgmOn','bgmVol','bgmDuck','bgmHold','maxCopies','settleWait','nextWait','logoShow','logoPrint','logoPct','dateShow','datePrint','dfont','dfmt'];
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('plp2') || '{}');
@@ -959,6 +970,12 @@ $('btnTest').onclick = () => {
 
 // ---------- 카메라 ----------
 let facing = $('cam').value === 'rear' ? 'environment' : 'user', stream = null;
+let mirrorOn = $('mirrorDefault').value === 'on';      // 사진 좌우반전(미리보기와 인쇄 모두 같이 적용)
+function applyMirror() {
+  $('video').classList.toggle('mirror', mirrorOn);
+  $('btnMirror').classList.toggle('on', mirrorOn);
+  $('btnMirror').textContent = mirrorOn ? '↔ 좌우반전 켬' : '↔ 좌우반전 끔';
+}
 function stopCamera() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('video').srcObject = null; }
 async function startCamera() {
   if (idle) return;
@@ -966,7 +983,7 @@ async function startCamera() {
     stream?.getTracks().forEach(t => t.stop());
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 } }, audio: false });
     $('video').srcObject = stream;
-    $('video').classList.toggle('mirror', facing === 'user');   // 전면 카메라는 거울처럼 미리보기
+    applyMirror();
     $('camErr').hidden = true;
   } catch (e) { $('camErr').hidden = false; log('카메라 사용 불가: ' + errText(e)); }
 }
@@ -979,7 +996,13 @@ function lockOrientation() {
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) lockOrientation(); });
 $('orient').addEventListener('change', lockOrientation);
 $('btnFs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
-$('btnFlip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; startCamera(); };
+// 후면 카메라로 바꿀 때만 비밀번호가 필요(전면으로 돌아오는 것은 자유)
+$('btnFlip').onclick = () => {
+  if (facing === 'user') askPw(() => { facing = 'environment'; startCamera(); }, '🔒 후면 카메라는 비밀번호가 필요해요');
+  else { facing = 'user'; startCamera(); }
+};
+$('btnMirror').onclick = () => { mirrorOn = !mirrorOn; applyMirror(); };
+$('mirrorDefault').addEventListener('change', () => { mirrorOn = $('mirrorDefault').value === 'on'; applyMirror(); });
 $('btnFile').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -1005,7 +1028,8 @@ function refreshKiosk() {
   $('chip').textContent = ok ? '● 프린터 준비됨' : '● 프린터 연결 필요';
   $('chip').className = 'chip ' + (ok ? 'ok' : 'bad');
   $('btnShot').disabled = busy || !ok;
-  $('hint').textContent = ok ? '버튼을 누르면 사진이 바로 인쇄돼요' : '프린터가 준비되지 않았어요. 직원에게 알려 주세요';
+  const cdv = Math.max(0, Math.min(9, +$('cd').value || 0));
+  $('hint').textContent = ok ? (cdv > 0 ? `버튼을 누르면 ${cdv}초 뒤 사진이 촬영돼요` : '버튼을 누르면 바로 사진이 촬영돼요') : '프린터가 준비되지 않았어요. 직원에게 알려 주세요';
   $('btnBack').hidden = !$('idleOn').checked;        // 첫 화면(대기 화면)을 쓸 때만 '처음으로' 버튼 표시
   setCopies(copies);
 }
@@ -1043,7 +1067,9 @@ function captureVisible(v) {
   const sw = Math.min(vw, Math.round(cw / k)), sh = Math.min(vh, Math.round(ch / k));
   const sx = Math.round((vw - sw) / 2), sy = Math.round((vh - sh) / 2);
   const c = document.createElement('canvas'); c.width = sw; c.height = sh;
-  c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
+  const g = c.getContext('2d');
+  if (mirrorOn) { g.translate(sw, 0); g.scale(-1, 1); }      // 좌우반전을 켰으면 인쇄 사진도 반전
+  g.drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
   return c;
 }
 async function kioskShot() {
@@ -1057,6 +1083,7 @@ async function kioskShot() {
   let toIdle = false;                         // 마지막 장 확인(또는 방치) 후 첫 화면으로
   try {
     const cd = Math.max(0, Math.min(9, +$('cd').value || 0));
+    if (cd > 0) { $('cdMsg').textContent = `${cd}초 뒤 사진이 촬영돼요!\n카메라를 봐 주세요 📸`; $('cdNum').textContent = ''; $('count').hidden = false; }      // 누르자마자 안내 문구
     if (cd > 0) await voice('smile', { maxMs: 2500 });          // "웃어 보세요!" (파일/TTS가 있을 때만 끝날 때까지 기다림)
     for (let i = cd; i > 0 && !cancelled; i--) { $('count').hidden = false; $('cdNum').textContent = i; sfx(i === 1 ? 'tickLast' : 'tick'); if (i <= 3) voice('count' + i); await sleep(1000); }
     $('count').hidden = true;
@@ -1112,6 +1139,7 @@ async function kioskShot() {
   }
 }
 $('btnShot').onclick = kioskShot;
+$('cd').addEventListener('change', refreshKiosk);
 // '처음으로': 촬영 화면에서 취소하고 첫 화면으로. 촬영이 진행 중이면(카운트다운 등) 그것도 함께 취소.
 $('btnBack').onclick = () => {
   stopVoice();
@@ -1372,6 +1400,7 @@ $('idleTheme').addEventListener('change', applyTheme);
 function enterIdle() {
   if (idle) return;
   applyTheme();                       // 자동 테마는 들어갈 때마다 날짜로 다시 판단
+  facing = $('cam').value === 'rear' ? 'environment' : 'user'; mirrorOn = $('mirrorDefault').value === 'on'; applyMirror();
   idle = true; $('idle').hidden = false; stopCamera(); bgmStop(2000, Math.max(0, +$('bgmHold').value || 0) * 1000);
 }
 function wake() {
@@ -1398,10 +1427,16 @@ setInterval(() => {
 
 // ---------- 관리자(비밀번호) ----------
 const getPw = () => { try { return localStorage.getItem('plp_pw') || '1234'; } catch { return '1234'; } };
-$('btnAdmin').onclick = () => { $('pwInput').value = ''; $('pwErr').hidden = true; $('pwModal').hidden = false; setTimeout(() => $('pwInput').focus(), 50); };
-$('pwCancel').onclick = () => { $('pwModal').hidden = true; };
+let pwNext = null;
+function askPw(next, title = '🔒 관리자 비밀번호') {
+  pwNext = next; $('pwTitle').textContent = title;
+  $('pwInput').value = ''; $('pwErr').hidden = true; $('pwModal').hidden = false; setTimeout(() => $('pwInput').focus(), 50);
+}
+function openAdmin() { $('admin').hidden = false; document.body.classList.add('lock'); window.scrollTo(0, 0); }
+$('btnAdmin').onclick = () => askPw(openAdmin);
+$('pwCancel').onclick = () => { pwNext = null; $('pwModal').hidden = true; };
 function tryPw() {
-  if ($('pwInput').value === getPw()) { $('pwModal').hidden = true; $('admin').hidden = false; document.body.classList.add('lock'); window.scrollTo(0, 0); }
+  if ($('pwInput').value === getPw()) { $('pwModal').hidden = true; const f = pwNext; pwNext = null; if (f) f(); }
   else { $('pwErr').hidden = false; $('pwInput').value = ''; }
 }
 $('pwOk').onclick = tryPw;
